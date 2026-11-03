@@ -1,10 +1,37 @@
+{{- /* Content column: --max-width (48rem) minus --spacing padding on both sides. */ -}}
+{{- $column := 720 -}}
+{{- $sizes := "(max-width: 48rem) calc(100vw - 3rem), 45rem" -}}
 {{- $u := urls.Parse .Destination -}}
 {{- $img := "" -}}
 {{- if not $u.IsAbs -}}
   {{- $img = or (.Page.Resources.Get $u.Path) (resources.Get (strings.TrimPrefix "/" $u.Path)) -}}
   {{- if not $img }}{{ warnf "%s: image %q not found in page bundle or assets/" .Position .Destination }}{{ end -}}
 {{- end -}}
-<img src="{{ with $img }}{{ .RelPermalink }}{{ else }}{{ .Destination }}{{ end }}" alt="{{ .Text }}"
+{{- $src := .Destination -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
+{{- $srcset := slice -}}
+{{- with $img -}}
+  {{- if not (in (slice "jpeg" "png" "webp" "gif") .MediaType.SubType) -}}
+    {{- $src = .RelPermalink -}}
+  {{- else -}}
+    {{- $display := . -}}
+    {{- if and (ne .MediaType.SubType "gif") (gt .Width $column) -}}
+      {{- $display = .Resize (printf "%dx webp" $column) -}}
+      {{- range slice $column (mul $column 2) -}}
+        {{- if lt . $img.Width -}}
+          {{- $srcset = $srcset | append (printf "%s %dw" ($img.Resize (printf "%dx webp" .)).RelPermalink .) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if le .Width (mul $column 2) }}{{ $srcset = $srcset | append (printf "%s %dw" .RelPermalink .Width) }}{{ end -}}
+    {{- end -}}
+    {{- $src = $display.RelPermalink -}}
+    {{- $width = $display.Width -}}
+    {{- $height = $display.Height -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .Text }}"
 {{- with .Title }} title="{{ . }}"{{ end -}}
-{{- with $img }} width="{{ .Width }}" height="{{ .Height }}"{{ end }} loading="lazy" decoding="async">
+{{- with $width }} width="{{ . }}" height="{{ $height }}"{{ end -}}
+{{- with $srcset }} srcset="{{ delimit . ", " }}" sizes="{{ $sizes }}"{{ end }} loading="lazy" decoding="async">
 {{- /**/ -}}
