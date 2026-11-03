@@ -1,5 +1,5 @@
 {{ if and .Params.toc .TableOfContents }}
-{{ .Scratch.Set "needsToc" true }}
+{{ .Store.Set "needsToc" true }}
 <nav class="toc" aria-label="Table of contents">
   {{ .TableOfContents }}
   <svg class="toc-marker" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
