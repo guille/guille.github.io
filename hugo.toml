@@ -11,6 +11,9 @@ home    = ["HTML"]
 section = ["HTML", "RSS"]
 page    = ["HTML"]
 
+[services.rss]
+limit = 20
+
 [markup.highlight]
 style = "monokai"
 
