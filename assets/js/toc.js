@@ -1,119 +1,85 @@
-(function () {
-  var toc = document.querySelector('.toc');
-  if (!toc) return;
+(() => {
+  const toc = document.querySelector('.toc');
+  const content = document.querySelector('.post-content');
+  if (!toc || !content) return;
 
-  var tocPath = toc.querySelector('.toc-marker path');
-  var tocItems;
+  const tocPath = toc.querySelector('.toc-marker path');
+  const items = [...toc.querySelectorAll('li')].flatMap((listItem) => {
+    const anchor = listItem.querySelector(':scope > a');
+    const href = anchor?.getAttribute('href');
+    const target = href?.startsWith('#') && document.getElementById(href.slice(1));
+    return target ? [{ listItem, anchor, target }] : [];
+  });
+  if (!items.length) return;
 
-  var TOP_MARGIN = 0.1;
-  var BOTTOM_MARGIN = 0.2;
-
-  var pathLength;
-  var lastPathStart;
-  var lastPathEnd;
-
-  window.addEventListener('resize', drawPath, false);
-  window.addEventListener('scroll', sync, false);
-
-  drawPath();
-
-  function drawPath() {
-    tocItems = [].slice.call(toc.querySelectorAll('li'));
-
-    tocItems = tocItems.map(function (item) {
-      var anchor = item.querySelector('a');
-      if (!anchor) return null;
-      var href = anchor.getAttribute('href');
-      if (!href || href.charAt(0) !== '#') return null;
-      var target = document.getElementById(href.slice(1));
-      return {
-        listItem: item,
-        anchor: anchor,
-        target: target
-      };
-    }).filter(function (item) {
-      return item && item.target;
-    });
-
-    // Compute the "end" of each section (= start of next section or end of article)
-    var article = document.querySelector('.post-content') || document.querySelector('article');
-    tocItems.forEach(function (item, i) {
-      if (i < tocItems.length - 1) {
-        item.sectionEnd = tocItems[i + 1].target;
-      } else {
-        item.sectionEnd = null; // last section extends to end of content
-      }
-    });
-
-    var path = [];
-    var pathIndent;
-
-    tocItems.forEach(function (item, i) {
-      var x = item.anchor.offsetLeft - 5;
-      var y = item.anchor.offsetTop;
-      var height = item.anchor.offsetHeight;
-
-      if (i === 0) {
-        path.push('M', x, y, 'L', x, y + height);
-        item.pathStart = 0;
-      } else {
-        if (pathIndent !== x) path.push('L', pathIndent, y);
-        path.push('L', x, y);
-        tocPath.setAttribute('d', path.join(' '));
-        item.pathStart = tocPath.getTotalLength() || 0;
-        path.push('L', x, y + height);
-      }
-
-      pathIndent = x;
-      tocPath.setAttribute('d', path.join(' '));
-      item.pathEnd = tocPath.getTotalLength();
-    });
-
-    pathLength = tocPath.getTotalLength();
-    sync();
+  // Content is flat, so a section is every block from its heading up to the next one.
+  const sectionOf = new Map();
+  let section = null;
+  for (const block of content.children) {
+    section = items.find((item) => item.target === block) ?? section;
+    if (section) sectionOf.set(block, section);
   }
 
-  function sync() {
-    var windowHeight = window.innerHeight;
-    var pathStart = pathLength;
-    var pathEnd = 0;
-    var visibleItems = 0;
+  const onScreen = new Set();
+  let pathLength = 0;
 
-    tocItems.forEach(function (item) {
-      // Section spans from its heading to the next heading (or end of page)
-      var sectionTop = item.target.getBoundingClientRect().top;
-      var sectionBottom;
-
-      if (item.sectionEnd) {
-        sectionBottom = item.sectionEnd.getBoundingClientRect().top;
-      } else {
-        // Last section: extends to end of article or a large value
-        var article = document.querySelector('.post-content') || document.querySelector('article');
-        sectionBottom = article ? article.getBoundingClientRect().bottom : windowHeight * 2;
+  const render = () => {
+    const visible = new Set([...onScreen].map((block) => sectionOf.get(block)));
+    let start = pathLength;
+    let end = 0;
+    for (const item of items) {
+      const isVisible = visible.has(item);
+      item.listItem.classList.toggle('visible', isVisible);
+      if (isVisible) {
+        start = Math.min(start, item.pathStart);
+        end = Math.max(end, item.pathEnd);
       }
-
-      // Section is visible if any part of it is in the viewport
-      if (sectionBottom > windowHeight * TOP_MARGIN && sectionTop < windowHeight * (1 - BOTTOM_MARGIN)) {
-        pathStart = Math.min(item.pathStart, pathStart);
-        pathEnd = Math.max(item.pathEnd, pathEnd);
-        visibleItems += 1;
-        item.listItem.classList.add('visible');
-      } else {
-        item.listItem.classList.remove('visible');
-      }
-    });
-
-    if (visibleItems > 0 && pathStart < pathEnd) {
-      if (pathStart !== lastPathStart || pathEnd !== lastPathEnd) {
-        tocPath.setAttribute('stroke-dashoffset', '1');
-        tocPath.setAttribute('stroke-dasharray', '1, ' + pathStart + ', ' + (pathEnd - pathStart) + ', ' + pathLength);
-        tocPath.setAttribute('opacity', 1);
-      }
+    }
+    if (start < end) {
+      tocPath.setAttribute('stroke-dashoffset', '1');
+      tocPath.setAttribute('stroke-dasharray', `1, ${start}, ${end - start}, ${pathLength}`);
+      tocPath.setAttribute('opacity', 1);
     } else {
       tocPath.setAttribute('opacity', 0);
     }
+  };
 
-    lastPathStart = pathStart;
-    lastPathEnd = pathEnd;
-  }
+  const drawPath = () => {
+    const d = [];
+    let indent;
+    items.forEach((item, i) => {
+      const x = item.anchor.offsetLeft - 5;
+      const y = item.anchor.offsetTop;
+      const height = item.anchor.offsetHeight;
+
+      if (i === 0) {
+        d.push('M', x, y, 'L', x, y + height);
+        item.pathStart = 0;
+      } else {
+        if (indent !== x) d.push('L', indent, y);
+        d.push('L', x, y);
+        tocPath.setAttribute('d', d.join(' '));
+        item.pathStart = tocPath.getTotalLength();
+        d.push('L', x, y + height);
+      }
+
+      indent = x;
+      tocPath.setAttribute('d', d.join(' '));
+      item.pathEnd = tocPath.getTotalLength();
+    });
+    pathLength = tocPath.getTotalLength();
+    render();
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) onScreen.add(entry.target);
+      else onScreen.delete(entry.target);
+    }
+    render();
+  }, { rootMargin: '-10% 0px -20% 0px' });
+  for (const block of sectionOf.keys()) observer.observe(block);
+
+  window.addEventListener('resize', drawPath);
+  drawPath();
 })();
