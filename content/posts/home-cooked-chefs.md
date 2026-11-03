@@ -2,11 +2,6 @@
 date = 2026-09-23T11:47:32+02:00
 title = "Home-cooked software"
 description = "In which I share my latest recipes"
-slug = ""
-authors = []
-tags = []
-categories = []
-externalLink = ""
 +++
 
 Software developers will sometimes run into problems and, if they have the skills, will develop personal-use software to fix them or work around them. As usual, the _thing_ itself is not new, but terminology matters. Robin Sloan posted [An app can be a home-cooked meal](https://www.robinsloan.com/notes/home-cooked-app/) in 2020 and the term somewhat stuck. In the last couple of years, [Maggie Appleton](https://maggieappleton.com/home-cooked-software) and [Karan Sharma](https://mrkaran.dev/posts/ai-home-cooked-software/) pointed out that AI was about to enable a lot of home-cooked ~meals~ apps. I think they were mostly right.

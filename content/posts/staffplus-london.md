@@ -2,11 +2,6 @@
 date = 2024-06-13T12:47:32+02:00
 title = "My experience @ StaffPlus London"
 description = "Infiltrating a conference for 'staff, principal and distinguished engineers' as a mid-level SRE"
-slug = ""
-authors = []
-tags = []
-categories = []
-externalLink = ""
 +++
 
 Last 11-12 June I had the amazing opportunity to attend the StaffPlus conference in London. As a mid-level developer, the prospect is a bit daunting. You know you will learn a lot and meet interesting people, but you are not exactly the target audience of the talks, so how valuable can it really be?

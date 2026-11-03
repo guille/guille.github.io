@@ -1,6 +1,11 @@
 baseURL = "https://guillerg.dev/"
 title   = "Guillermo Rodríguez"
 
+disableKinds = ["taxonomy"]
+
+[taxonomies]
+category = "categories"
+
 [outputs]
 home    = ["HTML"]
 section = ["HTML", "RSS"]

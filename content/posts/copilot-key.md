@@ -2,11 +2,6 @@
 date = 2026-03-26T16:59:32+01:00
 title = "The Copilot key does what?"
 description = "Wait, what's a Copilot key?"
-slug = ""
-authors = []
-tags = []
-categories = []
-externalLink = ""
 +++
 
 I changed jobs a couple of weeks ago and got a nice Thinkpad, with Fedora installed. On the right-hand side of the keyboard, where one would expect keys like Super_R, Menu, Ctrl_R, right between Alt Gr and the fingerprint reader there was... something else. I didn't think much of it at first, I even assumed it was the Menu key, but I accidentally pressed it in combination with "2" and it triggered one of my shortcuts.

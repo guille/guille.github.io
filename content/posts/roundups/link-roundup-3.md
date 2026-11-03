@@ -3,10 +3,7 @@ date = 2024-09-12T14:47:32+02:00
 title = "Link roundup (III)"
 description = "Roundup of interesting links, usually but not exclusively tech related"
 url = "posts/link-roundup-3"
-authors = []
-tags = []
 categories = ["Link roundup"]
-externalLink = ""
 +++
 
 **1)** In 1983, Ken Thompson, one of the pioneers and giants of computer science, received the Turing award. His acceptance speech, "Reflections on Trusting Trust", presents a fascinating attack vector. You can read about it [here](https://dl.acm.org/doi/pdf/10.1145/358198.358210).

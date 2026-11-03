@@ -2,11 +2,6 @@
 date = 2026-04-08T20:39:32+02:00
 title = "Working with large Git repositories"
 description = "Notes on how to stop feeling the pain"
-slug = ""
-authors = []
-tags = []
-categories = []
-externalLink = ""
 +++
 
 I have recently joined a startup with a staggering number of repositories for the size of the team. The repos are all quite small, though. Behind me are the days working with the Rails monolith that made git operations feel slow. I like things to be snappy, so I'm just writing my notes so I don't forget them for next time I need them. These notes are mostly for myself, but if you find them useful —or incorrect— feel free to let me know.

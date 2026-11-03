@@ -2,11 +2,6 @@
 date = 2025-08-20T21:47:32+02:00
 title = "Is there value in tinkering?"
 description = "In which I spend far too long choosing a colour scheme for my terminal"
-slug = ""
-authors = []
-tags = []
-categories = []
-externalLink = ""
 +++
 
 Every so often I like to ~waste~ spend some time tinkering with my computer's configuration. Part of it is, of course, to make it look nice. There's something satisfying about getting the right colour scheme, a cool-looking prompt, and a custom bar that shows exactly the information you want where you want it.

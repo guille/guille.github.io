@@ -3,10 +3,7 @@ date = 2026-05-16T11:47:32+02:00
 title = "Link roundup (V)"
 description = "Roundup of interesting links, usually but not exclusively tech related"
 url = "posts/link-roundup-5"
-authors = []
-tags = []
 categories = ["Link roundup"]
-externalLink = ""
 +++
 
 

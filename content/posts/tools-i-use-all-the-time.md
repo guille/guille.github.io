@@ -2,11 +2,6 @@
 date = 2026-03-24T22:40:45+01:00
 title = "Building a terminal workflow"
 description = "An excuse to show off different tools and scripts"
-slug = ""
-authors = []
-tags = []
-categories = []
-externalLink = ""
 toc = true
 +++
 

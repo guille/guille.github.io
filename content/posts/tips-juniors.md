@@ -2,11 +2,6 @@
 date = 2025-02-26T16:40:45+01:00
 title = "What every junior developer should work on"
 description = "What to work on to improve your craft"
-slug = ""
-authors = []
-tags = []
-categories = []
-externalLink = ""
 +++
 
 These sort of lists seem to be very popular —and some are actually quite good!—, so I figured I would add my own two cents. Without further ado:

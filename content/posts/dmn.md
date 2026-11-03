@@ -2,11 +2,6 @@
 date = 2026-05-01T11:26:32+02:00
 title = "Agentic engineering in reverse"
 description = "Letting the AI drive me"
-slug = ""
-authors = []
-tags = []
-categories = []
-externalLink = ""
 +++
 
 One of the many projects I had started over the last few months was a daemonized shell. I wanted to understand how terminals work more in depth, and how tmux does what it does. In order to do that, I started building a very simple PTY daemon. My idea was something like: I want to be able to daemonize a shell, and then have some sort of listening process that controls it and can send bytes to it. That felt like the bare minimum to get something working that I would actually bring myself to finish, even if it wouldn't have the polish I'd want in order to open-source it or do any sort of demo.

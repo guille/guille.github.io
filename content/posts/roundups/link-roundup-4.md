@@ -3,10 +3,7 @@ date = 2025-08-21T18:47:32+02:00
 title = "Link roundup (IV)"
 description = "Roundup of interesting links, usually but not exclusively tech related"
 url = "posts/link-roundup-4"
-authors = []
-tags = []
 categories = ["Link roundup"]
-externalLink = ""
 +++
 
 **1)** *[Reflections on a decade of coding](https://www.scattered-thoughts.net/writing/reflections-on-a-decade-of-coding/)* was a great read—especially the *[Coding](https://www.scattered-thoughts.net/writing/coding/)* section. On a similar vein, [reading grug](https://grugbrain.dev/) is always a good idea.

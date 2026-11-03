@@ -2,10 +2,6 @@
 date = 2025-11-09T18:47:32+02:00
 title = "Thoughts on Change Data Capture and aggregations"
 description = "Learning by doing: building a demo with Debezium, Pulsar, Postgres and FastAPI"
-authors = []
-tags = []
-categories = []
-externalLink = ""
 toc = true
 +++
 

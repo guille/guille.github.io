@@ -18,12 +18,6 @@
         {{ range . }}<a href="{{ "categories/" | relURL }}{{ . | urlize }}/">{{ . }}</a> {{ end }}
       </span>
       {{ end }}
-      {{ with .Params.tags }}
-      <span class="post-meta-item post-tags">
-        <svg class="meta-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor"><path d="M0 80v150.6c0 17 6.7 33.3 18.7 45.3L176.1 433.3c25 25 65.5 25 90.5 0l133.3-133.3c25-25 25-65.5 0-90.5L242.5 51.9c-12-12-28.3-18.7-45.3-18.7H48C21.5 33.2 0 54.7 0 81.2zM112 128a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>
-        {{ range . }}<a href="{{ "tags/" | relURL }}{{ . | urlize }}/">#{{ . }}</a> {{ end }}
-      </span>
-      {{ end }}
     </div>
   </header>
   <div class="post-content">

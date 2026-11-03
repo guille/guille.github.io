@@ -3,10 +3,7 @@ date = 2024-05-26T12:47:32+01:00
 title = "Link roundup (II)"
 description = "Roundup of interesting links, usually but not exclusively tech related"
 url = "posts/link-roundup-2"
-authors = []
-tags = []
 categories = ["Link roundup"]
-externalLink = ""
 +++
 
 **1)** A few hours after I wrapped up the last roundup I learned about CVE-2024-3094. It's a fascinating —and terrifying— situation: a vulnerability was intentionally introduced by one of the core maintainers of `xz` over a couple of years. It was randomly discovered by pure luck, and one wonders what other issues are out there like this. And also, who was behind it. Read more at *[Everything I Know About the Xz Backdoor](https://boehs.org/node/everything-i-know-about-the-xz-backdoor)*.

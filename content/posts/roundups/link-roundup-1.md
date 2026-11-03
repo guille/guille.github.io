@@ -3,10 +3,7 @@ date = 2024-03-29T12:47:32+01:00
 title = "Link roundup (I)"
 description = "Roundup of interesting links, usually but not exclusively tech related"
 url = "posts/link-roundup-1"
-authors = []
-tags = []
 categories = ["Link roundup"]
-externalLink = ""
 +++
 
 **1)** One of the best ways to learn how to use your tools is by looking through how other people use theirs. This is why Adrian Göransson's *[Dotfiles digest: git](https://adrg.se/blog/dotfiles-digest-git)* is the first link in this post.

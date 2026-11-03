@@ -2,11 +2,6 @@
 date = 2025-08-22T17:00:32+02:00
 title = "Getting Sublime LSP working in Ruby"
 description = "The resistance to Visual Studio Code hegemony is still going strong"
-slug = ""
-authors = []
-tags = []
-categories = []
-externalLink = ""
 +++
 
 A Language Server Protocol (from here on, LSP) is a very useful developer companion. In a nutshell, it allows text editors to get some of the features of a fully-fledged IDE: smarter autocomplete, formatting, refactoring tools, documentation, etc.
