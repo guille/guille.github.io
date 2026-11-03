@@ -25,15 +25,15 @@ ol {
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace;
 
-  /* Light theme (default) */
-  --color-bg: #ffffff;
-  --color-bg-secondary: #f5f5f5;
-  --color-text: #1a1a1a;
-  --color-text-muted: #555555;
-  --color-link: #0056b3;
-  --color-link-hover: #003d80;
-  --color-border: #e0e0e0;
-  --color-code-bg: #f0f0f0;
+  color-scheme: light dark;
+  --color-bg: light-dark(#ffffff, #1a1a1a);
+  --color-bg-secondary: light-dark(#f5f5f5, #252525);
+  --color-text: light-dark(#1a1a1a, #e0e0e0);
+  --color-text-muted: light-dark(#555555, #b0b0b0);
+  --color-link: light-dark(#0056b3, #6db3f2);
+  --color-link-hover: light-dark(#003d80, #9dcbf7);
+  --color-border: light-dark(#e0e0e0, #404040);
+  --color-code-bg: light-dark(#f0f0f0, #2a2a2a);
   --color-accent: #ff9800;
 
   /* Radius: sm for inline/embedded, default for standalone containers */
@@ -44,29 +44,12 @@ ol {
   --font-size-base: 1.0625rem;
 }
 
-/* Dark theme */
-[data-theme="dark"] {
-  --color-bg: #1a1a1a;
-  --color-bg-secondary: #252525;
-  --color-text: #e0e0e0;
-  --color-text-muted: #b0b0b0;
-  --color-link: #6db3f2;
-  --color-link-hover: #9dcbf7;
-  --color-border: #404040;
-  --color-code-bg: #2a2a2a;
+[data-theme="light"] {
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-bg: #1a1a1a;
-    --color-bg-secondary: #252525;
-    --color-text: #e0e0e0;
-    --color-text-muted: #b0b0b0;
-    --color-link: #6db3f2;
-    --color-link-hover: #9dcbf7;
-    --color-border: #404040;
-    --color-code-bg: #2a2a2a;
-  }
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* ===== Base ===== */
@@ -95,18 +78,8 @@ body {
 }
 
 ::selection {
-  background-color: rgba(255, 152, 0, 0.2);
+  background-color: light-dark(rgba(255, 152, 0, 0.2), rgba(255, 152, 0, 0.35));
   color: inherit;
-}
-
-[data-theme="dark"] ::selection {
-  background-color: rgba(255, 152, 0, 0.35);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) ::selection {
-    background-color: rgba(255, 152, 0, 0.35);
-  }
 }
 
 /* ===== Layout ===== */
@@ -146,7 +119,7 @@ h3 {
   font-weight: 600;
 }
 
-/* Heading anchor links (injected by layouts/_default/_markup/render-heading.html).
+/* Heading anchor links (injected by layouts/_markup/render-heading.html).
    Hidden by default; revealed on hover of the heading, or when the anchor itself
    receives keyboard focus. */
 .heading-anchor {
@@ -866,11 +839,12 @@ pre code {
 
 /* ===== Notice ===== */
 .notice {
-  border-inline-start: 4px solid var(--color-border);
+  --notice-color: var(--color-border);
+  border-inline-start: 4px solid var(--notice-color);
   border-radius: var(--radius-sm);
   padding: 1rem 1.25rem;
   margin-block-end: var(--spacing);
-  background: var(--color-bg-secondary);
+  background: color-mix(in srgb, var(--notice-color) 8%, var(--color-bg-secondary));
 }
 
 .notice-title {
@@ -883,31 +857,31 @@ pre code {
 }
 
 .notice-note {
-  border-inline-start-color: #6db3f2;
+  --notice-color: var(--color-link);
 }
 
 .notice-tip {
-  border-inline-start-color: #4caf50;
+  --notice-color: light-dark(#2e7d32, #4caf50);
 }
 
 .notice-info {
-  border-inline-start-color: #2196f3;
+  --notice-color: light-dark(#1565c0, #2196f3);
 }
 
 .notice-warning {
-  border-inline-start-color: var(--color-accent);
+  --notice-color: light-dark(#c25e00, var(--color-accent));
 }
 
 .notice-error {
-  border-inline-start-color: #f44336;
+  --notice-color: light-dark(#c62828, #f44336);
 }
 
 .notice-example {
-  border-inline-start-color: #9c27b0;
+  --notice-color: light-dark(#9c27b0, #ce93d8);
 }
 
 .notice-question {
-  border-inline-start-color: #00bcd4;
+  --notice-color: light-dark(#00838f, #00bcd4);
 }
 
 /* ===== Table of Contents ===== */
@@ -963,7 +937,7 @@ pre code {
 }
 
 /* Hide ToC on screens too narrow for sidebar */
-@media (max-width: 80rem) {
+@media (width < 76rem) {
   .toc {
     display: none;
   }
