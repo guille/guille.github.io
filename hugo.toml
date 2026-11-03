@@ -9,10 +9,6 @@ page    = ["HTML"]
 [markup.highlight]
 style = "monokai"
 
-# Needed for About's @
-[markup.goldmark.renderer]
-unsafe = true
-
 [params]
 author       = "Guillermo Rodríguez"
 info         = "Senior Software Engineer"

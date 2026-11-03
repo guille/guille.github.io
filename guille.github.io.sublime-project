@@ -4,6 +4,12 @@
 			"path": "."
 		}
 	],
+	"config": {
+		"assign_syntax": {
+			"layouts/*/*.html": "text.html.go",
+			"layouts/*.html": "text.html.go",
+		}
+	},
 	"settings": {
 		"LSP": {
 			"LSP-html": {

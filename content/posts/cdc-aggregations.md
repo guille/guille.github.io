@@ -26,7 +26,7 @@ Depending on your scale, your architecture, and the number of Certified AWS Clou
 In a lot of cases, or for lower volumes, you can just materialise these views using database triggers or similar mechanisms.
 
 On the other end of the spectrum, we have the move to a full [event source architecture](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/event-sourcing.html). {{< sidenote "This also works," >}}
-<a target="_blank" class="external-link" href="https://medium.com/revolut/event-streaming-the-revolut-way-9d928005ddf7">Some engineers at Revolut have blogged</a> about how they implemented their version, if you want something more hands-on.
+[Some engineers at Revolut have blogged](https://medium.com/revolut/event-streaming-the-revolut-way-9d928005ddf7) about how they implemented their version, if you want something more hands-on.
 {{< /sidenote >}}but it is a massive re-design and it doesn't come without its own issues.
 
 We can also find a position in the middle and get *some* of the benefits of event sourcing without all the design constraints.
@@ -65,7 +65,7 @@ For MySQL, [Maxwell's demon](https://maxwells-daemon.io/) can be used to parse t
 > Bottled Water implements CDC for PostgreSQL using an API that decodes the write-ahead log, Maxwell and Debezium do something similar for MySQL by parsing the binlog
 
 Unfortunately, {{< sidenote "Bottled Water" >}}
-It turns out Martin also wrote Bottled Water. Interestingly, he wrote a <a target="_blank" class="external-link"  href="https://www.confluent.io/blog/bottled-water-real-time-integration-of-postgresql-and-kafka/">blog post announcing it</a> that is a near-perfect introduction to the pattern we're implementing here
+It turns out Martin also wrote Bottled Water. Interestingly, he wrote a [blog post announcing it](https://www.confluent.io/blog/bottled-water-real-time-integration-of-postgresql-and-kafka/) that is a near-perfect introduction to the pattern we're implementing here
 {{< /sidenote >}}
 is no longer maintained, but their README points out that Debezium now also supports CDC in Postgres. So Debezium it is.
 
