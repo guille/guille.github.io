@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+<title>{{ .Title }}</title>
+<meta name="description" content="{{ .Description }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:title" content="{{ .Title }}">
+<meta property="og:description" content="{{ .Description }}">
+<meta property="og:locale" content="es_ES">
+{{ with .Resources.Get "og.png" | fingerprint }}
+<meta property="og:image" content="{{ .Permalink }}">
+<meta property="og:image:width" content="{{ .Width }}">
+<meta property="og:image:height" content="{{ .Height }}">
+<meta property="og:image:alt" content="¿Cuánto tiempo de pensiones es eso? Con 1 millón de euros se pagan las pensiones de España durante 2 minutos y 24 segundos.">
+<meta name="twitter:card" content="summary_large_image">
+{{ end }}
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #faf8f4;
+    --ink: #1c1b19;
+    --muted: #6b665e;
+    --rule: #e2ddd3;
+    --field: #ffffff;
+    --accent: #8a3b12;
+    --accent-ink: #ffffff;
+    --tip-bg: #1c1b19;
+    --tip-ink: #f4f1ea;
+    --error: #b42318;
+    --serif: "Iowan Old Style", "Charter", "Source Serif Pro", "Georgia", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513;
+      --ink: #ece8df;
+      --muted: #a39d92;
+      --rule: #34312c;
+      --field: #1f1d1a;
+      --accent: #e08a55;
+      --accent-ink: #161513;
+      --tip-bg: #ece8df;
+      --tip-ink: #161513;
+      --error: #f97066;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 1rem/1.55 var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 0 1.25rem 4rem;
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+  /* The calculator fills the first screen; the methodology starts below the fold. */
+  .first {
+    display: flex; flex-direction: column;
+    min-height: 100vh; min-height: 100svh;
+    padding-block: clamp(1.5rem, 6vw, 4.5rem) 1.25rem;
+  }
+  .more {
+    margin-top: auto; padding-top: 1.5rem; align-self: flex-start;
+    font-size: 0.875rem; color: var(--muted); text-decoration: none;
+  }
+  .more:hover { color: var(--ink); }
+  .first + h2 { margin-top: 2.5rem; }
+  a { color: inherit; text-decoration-color: var(--muted); text-underline-offset: 0.15em; }
+  a:hover { text-decoration-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  h1 {
+    margin: 0 0 1.5rem;
+    font: 600 clamp(1.9rem, 5.5vw, 2.6rem)/1.12 var(--serif);
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    margin: 3.5rem 0 1rem;
+    font: 600 1.25rem/1.3 var(--serif);
+  }
+
+  /* Amount */
+  .amount label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+  .amount-field { position: relative; }
+  .amount input {
+    width: 100%;
+    padding: 0.7rem 2.6rem 0.7rem 0.9rem;
+    font: 500 1.5rem/1.2 var(--sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--field);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+  }
+  .amount input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .amount input[aria-invalid="true"] { border-color: var(--error); }
+  .amount-field .unit {
+    position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%);
+    font-size: 1.25rem; color: var(--muted); pointer-events: none;
+  }
+  .hint { margin: 0.45rem 0 0; font-size: 0.875rem; color: var(--muted); }
+  .hint.error { color: var(--error); }
+
+  /* Options */
+  fieldset { border: 0; padding: 0; margin: 1.75rem 0 0; min-width: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 0.5rem; }
+  .option {
+    position: relative;
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .option:last-child { border-bottom: 1px solid var(--rule); }
+  .option label { display: flex; align-items: center; gap: 0.65rem; cursor: pointer; flex: 1; min-width: 0; }
+  .option input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); flex: none; }
+  .option label:has(:disabled) { cursor: default; }
+  .option .figure { color: var(--muted); font-size: 0.875rem; white-space: nowrap; }
+  .option.off .figure { text-decoration: line-through; }
+
+  .tip-btn {
+    flex: none;
+    width: 1.5rem; height: 1.5rem;
+    display: inline-grid; place-items: center;
+    font: 600 0.8rem/1 var(--sans);
+    color: var(--muted); background: transparent;
+    border: 1px solid var(--rule); border-radius: 50%;
+    cursor: pointer;
+  }
+  .tip-btn:hover, .tip-btn[aria-expanded="true"] { color: var(--ink); border-color: var(--muted); }
+  .tip {
+    position: absolute; z-index: 10;
+    top: calc(100% - 0.25rem); left: 0; right: 0;
+    margin-left: auto; max-width: 26rem;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.875rem; line-height: 1.5;
+    color: var(--tip-ink); background: var(--tip-bg);
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+  }
+  .tip p { margin: 0; }
+  .tip p + p { margin-top: 0.5rem; }
+
+  /* Result */
+  .result { margin-top: 2rem; min-height: 6rem; transition: opacity 0.15s; }
+  .result.stale { opacity: 0.4; }
+  .result .lead { margin: 0 0 0.35rem; font-size: 1.0625rem; }
+  .result .big {
+    margin: 0;
+    font: 600 clamp(2rem, 7.5vw, 3.1rem)/1.1 var(--serif);
+    letter-spacing: -0.015em;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .result.empty .lead { color: var(--muted); font-style: italic; }
+
+  /* Breakdown */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+  th, td { padding: 0.55rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { font-weight: 600; font-size: 0.8125rem; color: var(--muted); }
+  td.num, th.num { text-align: right; padding-left: 1rem; white-space: nowrap; }
+  tr.off td { color: var(--muted); }
+  tr.off td.num { text-decoration: line-through; }
+  tfoot td { font-weight: 600; border-bottom: 0; }
+
+  .rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.5rem 0 0; }
+  .rates div { border-top: 2px solid var(--ink); padding-top: 0.4rem; }
+  .rates dt { font-size: 0.8125rem; color: var(--muted); }
+  .rates dd { margin: 0; font-weight: 600; }
+  @media (max-width: 34rem) { .rates { grid-template-columns: repeat(2, 1fr); } }
+
+  .notes { padding-left: 1.1rem; margin: 0; }
+  .notes li + li { margin-top: 0.6rem; }
+  .sources { padding-left: 1.1rem; margin: 0; font-size: 0.9375rem; }
+  .sources li + li { margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="first">
+    <h1>¿Cuánto tiempo de pensiones es eso?</h1>
+
+    <form id="calc" novalidate>
+      <div class="amount">
+        <label for="amount">Cantidad</label>
+        <div class="amount-field">
+          <input id="amount" name="q" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="1.000.000" aria-describedby="amount-hint"
+                 title="Admite «2.500», «1,5 millones», «300 mil» o «3.000 millones»">
+          <span class="unit" aria-hidden="true">€</span>
+        </div>
+        <p class="hint error" id="amount-hint" hidden></p>
+      </div>
+
+      <fieldset>
+        <legend>Qué cuenta como pensión</legend>
+
+        <div class="option" data-item="contributivas">
+          <label>
+            <input type="checkbox" checked disabled>
+            <span>Contributivas de la Seguridad Social</span>
+          </label>
+          <span class="figure"></span>
+          <button type="button" class="tip-btn" aria-expanded="false" aria-controls="tip-c" aria-label="Qué son las pensiones contributivas">?</button>
+          <div class="tip" id="tip-c" role="note" hidden>
+            <p>Jubilación, incapacidad permanente, viudedad, orfandad y a favor de familiares. Se cobran por haber cotizado. Incluye el complemento para reducir la brecha de género.</p>
+            <p>Siempre se cuentan: son el grueso del gasto.</p>
+          </div>
+        </div>
+
+        <div class="option" data-item="noContributivas">
+          <label>
+            <input type="checkbox" name="nc" checked>
+            <span>No contributivas y complementos por mínimos</span>
+          </label>
+          <span class="figure"></span>
+          <button type="button" class="tip-btn" aria-expanded="false" aria-controls="tip-nc" aria-label="Qué son las no contributivas y los complementos por mínimos">?</button>
+          <div class="tip" id="tip-nc" role="note" hidden>
+            <p><strong>Pensiones no contributivas:</strong> para mayores de 65 años o personas con discapacidad sin recursos suficientes, aunque no hayan cotizado lo bastante. Unos 3.570 millones.</p>
+            <p><strong>Complementos por mínimos:</strong> elevan las pensiones contributivas bajas hasta la cuantía mínima legal. La ley los considera no contributivos y los financia el Estado. Unos 8.720 millones.</p>
+            <p>No incluye el Ingreso Mínimo Vital.</p>
+          </div>
+        </div>
+
+        <div class="option" data-item="clasesPasivas">
+          <label>
+            <input type="checkbox" name="cp" checked>
+            <span>Clases Pasivas</span>
+          </label>
+          <span class="figure"></span>
+          <button type="button" class="tip-btn" aria-expanded="false" aria-controls="tip-cp" aria-label="Qué son las Clases Pasivas">?</button>
+          <div class="tip" id="tip-cp" role="note" hidden>
+            <p>Pensiones de los funcionarios civiles del Estado y militares que entraron antes de 2011, y de sus viudas, viudos y huérfanos. Las paga directamente el Estado, no la Seguridad Social.</p>
+            <p>Los funcionarios que entran desde 2011 cotizan a la Seguridad Social, así que este régimen irá desapareciendo.</p>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="result" id="result" aria-live="polite" aria-atomic="true">
+      <p class="lead" id="result-lead"></p>
+      <p class="big" id="result-duration"></p>
+    </section>
+
+    <a class="more" href="#metodo">Cómo se calcula ↓</a>
+  </div>
+
+  <h2 id="metodo">Cómo se calcula</h2>
+  <p>Se divide la cantidad entre el gasto en pensiones de 2025 y el resultado se expresa como una fracción de los 365 días del año.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Partida</th><th scope="col" class="num">Gasto 2025</th></tr>
+      </thead>
+      <tbody id="breakdown"></tbody>
+      <tfoot>
+        <tr><td>Total considerado</td><td class="num" id="total"></td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <dl class="rates" id="rates"></dl>
+
+  <h2>Qué conviene saber</h2>
+  <ul class="notes">
+    <li>Las cifras son <strong>obligaciones reconocidas</strong>, es decir, gasto ya devengado, no presupuestado. Las de Clases Pasivas son provisionales.</li>
+    <li>El cálculo reparte el gasto por igual entre todos los días del año. En realidad no es uniforme: en junio y noviembre se pagan las pagas extraordinarias.</li>
+    <li>No incluye el Ingreso Mínimo Vital, el desempleo ni otros subsidios, tampoco planes de pensiones privados ni regímenes autonómicos propios como el Montepío de funcionarios de Navarra.</li>
+    <li>Las pensiones no contributivas del País Vasco y Navarra podrían no figurar en estas cifras, porque se financian por su régimen foral. Su peso es menor del 0,1 % del total.</li>
+  </ul>
+
+  <h2>Fuentes</h2>
+  <ol class="sources">
+    <li>Intervención General de la Seguridad Social, <a href="https://www.inclusion.gob.es/documents/20121/812318/Ejecucion+Presupuestaria+diciembre+25.pdf/7cd535e1-94bd-9714-23b7-9e699465664d?t=1774957685011">Resumen de ejecución del presupuesto, diciembre de 2025</a>. Capítulo 4, niveles contributivo y no contributivo. Lo presenta la <a href="https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/inclusion/Paginas/2026/310326-seguridad-social-deficit-pib.aspx">nota de prensa del 31 de marzo de 2026</a>.</li>
+    <li>IGAE, <a href="https://www.igae.pap.hacienda.gob.es/sitios/igae/es-ES/Contabilidad/ContabilidadPublica/CPE/EjecucionPresupuestaria/Documents/BOE%2012-25.pdf">Ejecución del Presupuesto del Estado, diciembre de 2025</a> (provisional, 8 de abril de 2026). Sección «Clases Pasivas», obligaciones reconocidas netas.</li>
+    <li>Ministerio de Hacienda, <a href="https://www.hacienda.gob.es/en-GB/Prensa/Noticias/Paginas/2025/20251118-NP-CM-COMPLEMENTO-PENSIONES-MINIMAS-SS.aspx">naturaleza no contributiva de los complementos por mínimos</a> (art. 109.3 de la Ley General de la Seguridad Social).</li>
+  </ol>
+</main>
+
+<script>
+(() => {
+  // Euros, 2025 obligaciones reconocidas. Optional items have a `param`:
+  // their checkbox name and URL key.
+  const ITEMS = [
+    { key: "contributivas",   label: "Pensiones contributivas", amount: 182_526_290_000 },
+    { key: "noContributivas", label: "No contributivas y complementos por mínimos", amount: 12_288_450_000, param: "nc" },
+    { key: "clasesPasivas",   label: "Clases Pasivas", amount: 23_508_589_000, param: "cp" },
+  ];
+  const SECONDS_PER_YEAR = 365 * 86400;
+  const DEFAULT_AMOUNT = "1 millón";
+
+  const $ = (sel) => document.querySelector(sel);
+  const form = $("#calc");
+  const input = $("#amount");
+  const hint = $("#amount-hint");
+  const result = $("#result");
+  const lead = $("#result-lead");
+  const duration = $("#result-duration");
+
+  const fmt = (opts) => new Intl.NumberFormat("es-ES", opts).format;
+  const eurCents = fmt({ style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const eurWhole = fmt({ style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const eur = (n) => (n < 100 ? eurCents : eurWhole)(n);
+  const int = fmt({ maximumFractionDigits: 0 });
+  const oneDecimal = fmt({ maximumFractionDigits: 1 });
+  const twoSignificant = fmt({ maximumSignificantDigits: 2 });
+  const millions = (n) => `${int(n / 1e6)} M€`;
+  const list = new Intl.ListFormat("es", { type: "conjunction" });
+
+  const SUFFIXES = [
+    [/\s*(mil\s+millones|mm)$/, 1e9],
+    [/\s*(millones|millón|millon|m)$/, 1e6],
+    [/\s*(mil|k)$/, 1e3],
+  ];
+
+  // Spanish conventions: "." groups thousands, "," is the decimal mark.
+  function parseAmount(raw) {
+    let s = raw.trim().toLowerCase().replace(/€|euros?|eur/g, "").trim();
+    if (!s) return null;
+    let mult = 1;
+    for (const [re, m] of SUFFIXES) {
+      if (re.test(s)) { s = s.replace(re, ""); mult = m; break; }
+    }
+    s = s.replace(/\s/g, "");
+    if (!/^\d[\d.,]*$/.test(s)) return NaN;
+    if (s.includes(",")) {
+      if (s.indexOf(",") !== s.lastIndexOf(",")) return NaN;
+      s = s.replace(/\./g, "").replace(",", ".");
+    } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+      s = s.replace(/\./g, "");
+    }
+    const n = Number(s) * mult;
+    if (!Number.isFinite(n)) return NaN;
+    return n === 0 ? null : n;
+  }
+
+  const UNITS = [
+    ["año", "años", SECONDS_PER_YEAR],
+    ["día", "días", 86400],
+    ["hora", "horas", 3600],
+    ["minuto", "minutos", 60],
+    ["segundo", "segundos", 1],
+  ];
+  const plural = (n, one, many) => `${int(n)} ${n === 1 ? one : many}`;
+
+  // Two units at most ("3 días y 4 horas"), rounded at the smaller one so
+  // there's never a "60 minutos".
+  function formatDuration(s) {
+    if (s >= 59.5) {
+      let r = s, i;
+      for (let pass = 0; pass < 2; pass++) {
+        i = UNITS.findIndex(u => r >= u[2]);
+        const step = UNITS[Math.min(i + 1, UNITS.length - 1)][2];
+        r = Math.round(s / step) * step;
+      }
+      i = UNITS.findIndex(u => r >= u[2]);
+      const parts = [];
+      for (const [one, many, size] of UNITS.slice(i, i + 2)) {
+        const q = Math.floor(r / size + 1e-9);
+        r -= q * size;
+        if (q > 0) parts.push(plural(q, one, many));
+      }
+      return list.format(parts);
+    }
+    if (s >= 10) return plural(Math.round(s), "segundo", "segundos");
+    if (s >= 0.995) {
+      const v = Math.round(s * 10) / 10;
+      return v === 1 ? "1 segundo" : `${oneDecimal(v)} segundos`;
+    }
+    if (s >= 0.01) return `${twoSignificant(s)} segundos`;
+    const ms = s * 1000;
+    if (ms >= 0.01) return `${twoSignificant(ms)} milisegundos`;
+    return "menos de una centésima de milisegundo";
+  }
+
+  const isActive = (it) => !it.param || form.elements[it.param].checked;
+
+  $("#breakdown").innerHTML = ITEMS.map(it =>
+    `<tr data-item="${it.key}"><td>${it.label}</td><td class="num">${millions(it.amount)}</td></tr>`
+  ).join("");
+  for (const it of ITEMS) $(`.option[data-item="${it.key}"] .figure`).textContent = millions(it.amount);
+
+  let total;
+
+  function updateTotals() {
+    total = 0;
+    for (const it of ITEMS) {
+      const on = isActive(it);
+      if (on) total += it.amount;
+      for (const el of document.querySelectorAll(`[data-item="${it.key}"]`)) el.classList.toggle("off", !on);
+    }
+    $("#total").textContent = millions(total);
+
+    const perSecond = total / SECONDS_PER_YEAR;
+    const rates = [
+      ["Al día", millions(perSecond * 86400)],
+      ["A la hora", millions(perSecond * 3600)],
+      ["Al minuto", eur(Math.round(perSecond * 60 / 1000) * 1000)],
+      ["Al segundo", eur(Math.round(perSecond))],
+    ];
+    $("#rates").innerHTML = rates.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  }
+
+  // Only touch the live region when the text changes, so screen readers
+  // don't re-announce on every keystroke.
+  const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+
+  function renderResult(amount) {
+    result.classList.toggle("empty", amount === null);
+    if (amount === null) {
+      setText(lead, "Escribe una cantidad para ver el resultado.");
+      setText(duration, "");
+    } else {
+      setText(lead, `Con ${eur(amount)} se pagan las pensiones durante`);
+      setText(duration, formatDuration(amount / total * SECONDS_PER_YEAR));
+    }
+  }
+
+  const ERROR_DELAY_MS = 1000;
+  let lastValid = null;
+  let errorTimer;
+
+  function setError(show) {
+    clearTimeout(errorTimer);
+    input.setAttribute("aria-invalid", String(show));
+    hint.hidden = !show;
+    hint.textContent = show ? "No entiendo esa cantidad. Prueba con algo como «2.500» o «1,5 millones»." : "";
+  }
+
+  // Half-typed input ("2 mi") keeps the last valid result, dimmed, and the
+  // error waits for a pause in typing unless `eager`.
+  function updateAmount({ eager = false } = {}) {
+    const amount = parseAmount(input.value);
+    const invalid = Number.isNaN(amount);
+    if (!invalid) lastValid = amount;
+    if (!invalid || eager) {
+      setError(invalid);
+    } else {
+      clearTimeout(errorTimer);
+      errorTimer = setTimeout(() => setError(true), ERROR_DELAY_MS);
+    }
+    renderResult(lastValid);
+    result.classList.toggle("stale", invalid && lastValid !== null);
+  }
+
+  // Not on every keystroke: Safari throws after ~100 replaceState calls in 10 s.
+  function syncURL() {
+    const params = new URLSearchParams();
+    const raw = input.value.trim();
+    if (raw !== DEFAULT_AMOUNT) params.set("q", raw);
+    for (const it of ITEMS) if (!isActive(it)) params.set(it.param, "0");
+    const url = new URL(location);
+    url.search = params;
+    history.replaceState(null, "", url);
+  }
+
+  function commit() {
+    updateAmount({ eager: true });
+    syncURL();
+  }
+
+  // Toggletips: click/tap to open, Escape or outside click to close.
+  function closeTips(except) {
+    for (const btn of document.querySelectorAll(".tip-btn[aria-expanded='true']")) {
+      if (btn === except) continue;
+      btn.setAttribute("aria-expanded", "false");
+      document.getElementById(btn.getAttribute("aria-controls")).hidden = true;
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tip-btn");
+    if (btn) {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      closeTips(btn);
+      btn.setAttribute("aria-expanded", String(open));
+      document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
+      return;
+    }
+    if (!e.target.closest(".tip")) closeTips();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const open = document.querySelector(".tip-btn[aria-expanded='true']");
+    if (open) { closeTips(); open.focus(); }
+  });
+
+  input.addEventListener("input", () => updateAmount());
+  input.addEventListener("blur", commit);
+  form.addEventListener("submit", (e) => { e.preventDefault(); commit(); });
+  $("fieldset").addEventListener("change", () => {
+    updateTotals();
+    renderResult(lastValid);
+    syncURL();
+  });
+
+  const params = new URLSearchParams(location.search);
+  input.value = params.get("q") ?? DEFAULT_AMOUNT;
+  for (const it of ITEMS) if (it.param) form.elements[it.param].checked = params.get(it.param) !== "0";
+  updateTotals();
+  updateAmount({ eager: true });
+})();
+</script>
+{{ partial "goatcounter.html" . }}
+</body>
+</html>
