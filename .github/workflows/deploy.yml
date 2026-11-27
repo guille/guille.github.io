@@ -40,7 +40,7 @@ jobs:
     permissions:
       contents: read
     env:
-      HUGO_VERSION: 0.167.0
+      HUGO_VERSION: 0.170.1
     steps:
       - name: Install Hugo CLI
         run: |
